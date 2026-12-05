@@ -79,6 +79,12 @@ Built into the image:
 - The realm in `keycloak/realm.json`. It is imported on first start. If the realm already
   exists, it is left alone.
 - Runs as user 1000, not root.
+- The latest Red Hat security patches for the OS packages. The Keycloak image has no package
+  manager, so the `os-patches` stage copies its files into a UBI 9 image and runs
+  `dnf upgrade --installroot` on them. The final image starts from `scratch` with the patched
+  files and the built Keycloak, and sets the two env vars the Keycloak image sets (`LANG` and
+  `KC_RUN_IN_CONTAINER`). CI skips the build cache for this stage, so every build gets the
+  newest patches. Without it, fixed OS vulnerabilities would wait for Keycloak's next image.
 
 Set at runtime:
 
@@ -132,4 +138,4 @@ checked.
 
 | CVE              | Why it doesn't block the push                                                    | Until      |
 | ---------------- | -------------------------------------------------------------------------------- | ---------- |
-| CVE-2026-102554  | Denial of service in `guava` 33.6.0, which Keycloak bundles. Keycloak 26.8.1 and 26.8.2 both ship it, so it can't be fixed here. Remove it when Keycloak updates `guava` to 33.7.2 or later | 2026-12-08 |
+| CVE-2026-102554  | Denial of service in `guava` 33.6.0, which Keycloak bundles. Keycloak 26.8.1 and 26.8.2 both ship it, so it can't be fixed here. Remove it when Keycloak updates `guava` to 33.7.2 or later. Extended on 2026-12-05: 26.8.2-3 is still the latest image and still ships 33.6.0 | 2026-12-22 |
