@@ -34,6 +34,7 @@ docker run -d --name smoke-keycloak --network "$network" -p 18080:8080 \
   -e KC_BOOTSTRAP_ADMIN_PASSWORD_FILE=/run/secrets/admin \
   -e API_CLIENT_SECRET_FILE=/run/secrets/client \
   -e WEB_ORIGIN=https://app.example.com \
+  -e BACKCHANNEL_LOGOUT_URL=http://service.internal:3000/api/auth/backchannel-logout \
   -e SMTP_HOST=mail.example.com -e SMTP_PORT=587 -e SMTP_FROM=no-reply@example.com \
   -e SMTP_AUTH=false -e SMTP_USER= -e SMTP_PASSWORD= -e SMTP_SSL=false -e SMTP_STARTTLS=true \
   "$image" >/dev/null
@@ -71,6 +72,11 @@ realm="$(admin_get "")"
 client="$(admin_get "/clients?clientId=finance-tracker-api" | jq '.[0]')"
 [[ "$(jq -r '.redirectUris[0]' <<<"$client")" == "https://app.example.com/api/auth/callback" ]] ||
   fail "redirect URI not set from WEB_ORIGIN"
+[[ "$(jq -r .frontchannelLogout <<<"$client")" == "false" ]] || fail "front-channel logout is on"
+[[ "$(jq -r '.attributes["backchannel.logout.url"]' <<<"$client")" == "http://service.internal:3000/api/auth/backchannel-logout" ]] ||
+  fail "back-channel logout URL not set from BACKCHANNEL_LOGOUT_URL"
+[[ "$(jq -r '.attributes["backchannel.logout.session.required"]' <<<"$client")" == "true" ]] ||
+  fail "back-channel logout does not require the session ID"
 client_id="$(jq -r .id <<<"$client")"
 [[ "$(admin_get "/clients/$client_id/client-secret" | jq -r .value)" == "client-secret" ]] ||
   fail "client secret not read from file"

@@ -36,9 +36,13 @@
         "${WEB_ORIGIN}/api/auth/callback"
       ],
       "webOrigins": [],
+      "frontchannelLogout": false,
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "${WEB_ORIGIN}/*"
+        "post.logout.redirect.uris": "${WEB_ORIGIN}/*",
+        "backchannel.logout.url": "${BACKCHANNEL_LOGOUT_URL}",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false"
       }
     }
   ],
