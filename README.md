@@ -42,10 +42,22 @@ The `finance-tracker` realm is imported from `keycloak/realm.json` on first star
 - Issuer: `http://localhost:8080/realms/finance-tracker`
 - JWKS: `http://localhost:8080/realms/finance-tracker/protocol/openid-connect/certs`
 
-Local docker compose also imports a test user from `keycloak/dev/finance-tracker-users-0.json`.
-The production image only copies `realm.json`, so the test user is never shipped.
+Local docker compose also imports a test user from `keycloak/dev/finance-tracker-users-0.json`:
+`test@example.com` with the password `password`. It is kept simple on purpose, for local use
+only. The production image only copies `realm.json`, so the test user is never shipped.
 
-To apply changes to `realm.json`, reset the stack (this deletes all Keycloak data):
+The file stores the password as a PBKDF2-SHA512 hash. Keycloak checks the realm's password
+policy (at least 12 characters) against plain-text passwords in an import, and would refuse to
+start. It does not check a hash. To change the password, generate new values:
+
+```
+node -e 'const c=require("crypto"),s=c.randomBytes(16);console.log(JSON.stringify({value:c.pbkdf2Sync(process.argv[1],s,210000,64,"sha512").toString("base64"),salt:s.toString("base64")}))' 'new password'
+```
+
+Put `value` and `salt` into `secretData`, then reset the stack.
+
+To apply changes to `realm.json` or the test user, reset the stack (this deletes all Keycloak
+data):
 
 ```
 docker compose down -v && docker compose up -d

@@ -2,16 +2,17 @@
   "realm": "finance-tracker",
   "users": [
     {
-      "username": "docker-test@example.test",
-      "email": "docker-test@example.test",
-      "firstName": "Docker",
-      "lastName": "Test",
+      "username": "test@example.com",
+      "email": "test@example.com",
+      "firstName": "Test",
+      "lastName": "User",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
         {
           "type": "password",
-          "value": "T773d410f747a4187!a",
+          "secretData": "{\"value\":\"AbPy9H/PgMNLH/MG6+9FJGFH0USnBawrmxBul/YgWxvhWO92JOmR1gLeU/pnXhQ92wD0bPg0Jv19Wfy4kwq9dQ==\",\"salt\":\"fRgxVlueJ4hEWvu/oxA11A==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":210000,\"algorithm\":\"pbkdf2-sha512\",\"additionalParameters\":{}}",
           "temporary": false
         }
       ]
