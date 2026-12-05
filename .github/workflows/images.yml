@@ -28,6 +28,7 @@ jobs:
           load: true
           tags: ghcr.io/jamesaking/finance-tracker-identity:scan
           cache-from: type=gha,scope=identity
+          no-cache-filters: os-patches
           cache-to: type=gha,mode=max,scope=identity
 
       - name: Scan for all vulnerabilities, for the Security tab
@@ -78,3 +79,4 @@ jobs:
           tags: ghcr.io/jamesaking/finance-tracker-identity:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=identity
+          no-cache-filters: os-patches
