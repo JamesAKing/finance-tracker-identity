@@ -39,6 +39,19 @@ different issuer and token validation would fail.
 The `finance-tracker` realm is imported from `keycloak/realm.json` on first start.
 
 - Client: `finance-tracker-api` (confidential client used by the service; redirect URI `${WEB_ORIGIN}/api/auth/callback`)
+- Back-channel logout: when a Keycloak session ends (logout, an admin signs the user out, the
+  user is disabled, or the session times out), Keycloak POSTs a signed logout token to
+  `${BACKCHANNEL_LOGOUT_URL}`. The service then ends its own session for that Keycloak session
+  (`sid`). Keycloak makes this call itself, not the browser, so the URL must be reachable from
+  the Keycloak container:
+  - Service on `npm run dev` (the local default): `http://host.docker.internal:3000/...`.
+    `docker-compose.yml` maps `host.docker.internal` so this also works on Linux.
+  - Service in Docker: `http://finance-tracker-service:3000/api/auth/backchannel-logout`.
+  - Production: the service's address on the internal network, not the public URL.
+
+  Front-channel logout is off, because Keycloak only uses the back-channel URL when it is.
+  Keycloak does not retry a failed call. If the service is down, its session lasts until its
+  own timeout.
 - Issuer: `http://localhost:8080/realms/finance-tracker`
 - JWKS: `http://localhost:8080/realms/finance-tracker/protocol/openid-connect/certs`
 
@@ -71,7 +84,8 @@ docker compose down -v && docker compose up -d
 - Brute force protection: after 10 failed logins, the account is locked for a short time. The
   wait grows by 60 seconds each time, up to 15 minutes. Locks are never permanent.
 - Values in `${...}` come from environment variables when the realm is imported:
-  `API_CLIENT_SECRET`, `WEB_ORIGIN` and the `SMTP_*` settings. `docker-compose.yml` sets the
+  `API_CLIENT_SECRET`, `WEB_ORIGIN`, `BACKCHANNEL_LOGOUT_URL` and the `SMTP_*` settings.
+  `docker-compose.yml` sets the
   `SMTP_*` values to Mailpit for local use.
 
 ## Production image
@@ -110,6 +124,7 @@ Set at runtime:
 | `KC_BOOTSTRAP_ADMIN_PASSWORD`    | Its password (secret)                                        |
 | `API_CLIENT_SECRET`              | The service's client secret (secret)                         |
 | `WEB_ORIGIN`                     | The app's origin, for example `https://app.example.com`     |
+| `BACKCHANNEL_LOGOUT_URL`         | The service's back-channel logout URL on the internal network, for example `http://finance-tracker-service:3000/api/auth/backchannel-logout` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_AUTH`, `SMTP_USER`, `SMTP_PASSWORD` (secret), `SMTP_SSL`, `SMTP_STARTTLS` | Email server settings |
 
 Each secret can also come from a file: set `<NAME>_FILE` to its path, for example
