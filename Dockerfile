@@ -1,4 +1,4 @@
-FROM quay.io/keycloak/keycloak:26.8.2-3 AS keycloak
+FROM quay.io/keycloak/keycloak:26.8.4-2 AS keycloak
 
 FROM keycloak AS build
 ENV KC_DB=postgres
